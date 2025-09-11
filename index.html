@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pizza Order - Builder Pattern</title>
+</head>
+<body>
+  <h2>Pizza Builder</h2>
+  <form id="pizzaForm">
+    <label>Size:</label>
+    <select id="size">
+      <option>Small</option>
+      <option>Medium</option>
+      <option>Large</option>
+    </select><br><br>
+
+    <label>Toppings:</label><br>
+    <input type="checkbox" value="Cheese">Cheese
+    <input type="checkbox" value="Olives">Olives
+    <input type="checkbox" value="Mushrooms">Mushrooms <br><br>
+
+    <label>Add-ons:</label><br>
+    <input type="checkbox" value="Extra Sauce">Extra Sauce
+    <input type="checkbox" value="Cold Drink">Cold Drink <br><br>
+
+    <label>Delivery:</label>
+    <select id="delivery">
+      <option>Takeaway</option>
+      <option>Home Delivery</option>
+    </select><br><br>
+
+    <button type="button" onclick="buildPizza()">Build Order</button>
+  </form>
+
+  <h3>Order Summary:</h3>
+  <p id="summary"></p>
+
+  <script>
+    class Pizza {
+      constructor(size, toppings, addons, delivery) {
+        this.size = size;
+        this.toppings = toppings;
+        this.addons = addons;
+        this.delivery = delivery;
+      }
+      details() {
+        return `Size: ${this.size}, 
+                Toppings: ${this.toppings.join(", ") || "None"}, 
+                Add-ons: ${this.addons.join(", ") || "None"}, 
+                Delivery: ${this.delivery}`;
+      }
+    }
+
+    class PizzaBuilder {
+      constructor() {
+        this.size = "Medium";
+        this.toppings = [];
+        this.addons = [];
+        this.delivery = "Takeaway";
+      }
+      setSize(size) { this.size = size; return this; }
+      addTopping(t) { this.toppings.push(t); return this; }
+      addAddon(a) { this.addons.push(a); return this; }
+      setDelivery(d) { this.delivery = d; return this; }
+      build() { return new Pizza(this.size, this.toppings, this.addons, this.delivery); }
+    }
+
+    function buildPizza() {
+      const builder = new PizzaBuilder()
+        .setSize(document.getElementById("size").value)
+        .setDelivery(document.getElementById("delivery").value);
+
+      document.querySelectorAll("input[type=checkbox]:checked").forEach(item => {
+        if (["Cheese","Olives","Mushrooms"].includes(item.value)) builder.addTopping(item.value);
+        else builder.addAddon(item.value);
+      });
+
+      const pizza = builder.build();
+      document.getElementById("summary").innerText = pizza.details();
+    }
+  </script>
+</body>
+</html>
